@@ -1638,6 +1638,168 @@
         ]
       }
     },
+    "/v1/contact-comments": {
+      "post": {
+        "operationId": "PublicContactCommentsController_create",
+        "summary": "Create a comment on a contact",
+        "description": "The comment is attributed to the API key. Use `parentId` to reply to a top-level comment; replies cannot themselves be replied to.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicCreateContactCommentDoc"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicContactCommentDoc"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request failed validation. Every failing field is listed in `details`, not just the first.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "validation_failed",
+                    "message": "The request failed validation.",
+                    "details": [
+                      {
+                        "param": "phone",
+                        "code": "invalid_string",
+                        "message": "Invalid phone number format"
+                      }
+                    ],
+                    "requestId": "req_01J8X4M2N9P3Q5R7"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, unknown, or revoked.",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "missing": {
+                    "summary": "No Authorization header",
+                    "value": {
+                      "error": {
+                        "type": "authentication_error",
+                        "code": "missing_api_key",
+                        "message": "No API key was provided.",
+                        "requestId": "req_01J8X4M2N9P3Q5R7"
+                      }
+                    }
+                  },
+                  "invalid": {
+                    "summary": "Unknown key",
+                    "value": {
+                      "error": {
+                        "type": "authentication_error",
+                        "code": "invalid_api_key",
+                        "message": "The API key provided is not valid.",
+                        "requestId": "req_01J8X4M2N9P3Q5R7"
+                      }
+                    }
+                  },
+                  "revoked": {
+                    "summary": "Revoked key",
+                    "value": {
+                      "error": {
+                        "type": "authentication_error",
+                        "code": "revoked_api_key",
+                        "message": "This API key has been revoked.",
+                        "requestId": "req_01J8X4M2N9P3Q5R7"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is valid but lacks the route's scope.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "type": "permission_error",
+                    "code": "insufficient_scope",
+                    "message": "This API key does not have the required scope: contacts.create.",
+                    "requestId": "req_01J8X4M2N9P3Q5R7"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such Contact in this organization.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "type": "invalid_request_error",
+                    "code": "not_found",
+                    "message": "Contact with ID 0198f2a1-8c3d-7a4e-b5f6-1a2b3c4d5e6f not found in this organization.",
+                    "requestId": "req_01J8X4M2N9P3Q5R7"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded. `Retry-After` gives the seconds to wait.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "type": "rate_limit_error",
+                    "code": "rate_limit_exceeded",
+                    "message": "Rate limit of 300 requests per minute exceeded. Retry in 23s.",
+                    "requestId": "req_01J8X4M2N9P3Q5R7"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An error on our side. The original exception is never returned; quote `requestId` to support.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "type": "api_error",
+                    "code": "internal_error",
+                    "message": "An unexpected error occurred.",
+                    "requestId": "req_01J8X4M2N9P3Q5R7"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Contact Comments"
+        ],
+        "security": [
+          {
+            "api-key": []
+          }
+        ]
+      }
+    },
     "/v1/conversations": {
       "get": {
         "operationId": "PublicConversationsController_list",
@@ -1723,7 +1885,10 @@
           {
             "x-enumNames": [
               "UNREAD",
-              "NOT_REPLIED"
+              "MISSED",
+              "NOT_REPLIED",
+              "HANDLED_BY_AI",
+              "NEEDS_HUMAN"
             ],
             "required": false,
             "name": "quickFilter",
@@ -1731,7 +1896,10 @@
             "schema": {
               "enum": [
                 "Unread",
-                "NotReplied"
+                "Missed",
+                "NotReplied",
+                "HandledByAi",
+                "NeedsHuman"
               ],
               "type": "string"
             }
@@ -2089,7 +2257,10 @@
           {
             "x-enumNames": [
               "UNREAD",
-              "NOT_REPLIED"
+              "MISSED",
+              "NOT_REPLIED",
+              "HANDLED_BY_AI",
+              "NEEDS_HUMAN"
             ],
             "required": false,
             "name": "quickFilter",
@@ -2097,7 +2268,10 @@
             "schema": {
               "enum": [
                 "Unread",
-                "NotReplied"
+                "Missed",
+                "NotReplied",
+                "HandledByAi",
+                "NeedsHuman"
               ],
               "type": "string"
             }
@@ -2593,7 +2767,7 @@
       "post": {
         "operationId": "PublicMessagesController_send",
         "summary": "Send a message",
-        "description": "Send `text`, an `attachment`, or both — one of them is required. The contact must be assigned to a member first, or the request is rejected with `CONTACT_NOT_ASSIGNED`. Attachments are sent by public URL; there is no upload endpoint.",
+        "description": "Send `text`, an `attachment`, or both — one of them is required. The contact must be assigned to a member first, or the request is rejected with `CONTACT_NOT_ASSIGNED`. Attachments are sent by public HTTP(S) URL and imported into chat storage; there is no upload endpoint. The URL must respond directly (no redirects) within 15 seconds with a nonempty file of at most 16 MiB and a Content-Type matching the attachment type.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -3781,340 +3955,6 @@
         ]
       }
     },
-    "/v1/contact-stages/{stageId}": {
-      "patch": {
-        "operationId": "PublicContactStagesController_update",
-        "summary": "Update a stage",
-        "parameters": [
-          {
-            "name": "stageId",
-            "required": true,
-            "in": "path",
-            "description": "The stage id.",
-            "schema": {
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublicUpdateContactStageDoc"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicContactStageDoc"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request failed validation. Every failing field is listed in `details`, not just the first.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "invalid_request_error",
-                    "code": "validation_failed",
-                    "message": "The request failed validation.",
-                    "details": [
-                      {
-                        "param": "phone",
-                        "code": "invalid_string",
-                        "message": "Invalid phone number format"
-                      }
-                    ],
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "The key is missing, unknown, or revoked.",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "missing": {
-                    "summary": "No Authorization header",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "missing_api_key",
-                        "message": "No API key was provided.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "invalid": {
-                    "summary": "Unknown key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "invalid_api_key",
-                        "message": "The API key provided is not valid.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "revoked": {
-                    "summary": "Revoked key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "revoked_api_key",
-                        "message": "This API key has been revoked.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The key is valid but lacks the route's scope.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "permission_error",
-                    "code": "insufficient_scope",
-                    "message": "This API key does not have the required scope: contacts.create.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such Contact stage in this organization.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "invalid_request_error",
-                    "code": "not_found",
-                    "message": "Contact stage with ID 0198f2a1-8c3d-7a4e-b5f6-1a2b3c4d5e6f not found in this organization.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limit exceeded. `Retry-After` gives the seconds to wait.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "rate_limit_error",
-                    "code": "rate_limit_exceeded",
-                    "message": "Rate limit of 300 requests per minute exceeded. Retry in 23s.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An error on our side. The original exception is never returned; quote `requestId` to support.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "api_error",
-                    "code": "internal_error",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Contact Stages"
-        ],
-        "security": [
-          {
-            "api-key": []
-          }
-        ]
-      },
-      "delete": {
-        "operationId": "PublicContactStagesController_remove",
-        "summary": "Delete a stage",
-        "description": "`transferToStageId` is required — contacts on this stage move there rather than being left without one.",
-        "parameters": [
-          {
-            "name": "stageId",
-            "required": true,
-            "in": "path",
-            "description": "The stage id.",
-            "schema": {
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublicDeleteContactStageDoc"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "Deleted. No body."
-          },
-          "400": {
-            "description": "The request failed validation. Every failing field is listed in `details`, not just the first.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "invalid_request_error",
-                    "code": "validation_failed",
-                    "message": "The request failed validation.",
-                    "details": [
-                      {
-                        "param": "phone",
-                        "code": "invalid_string",
-                        "message": "Invalid phone number format"
-                      }
-                    ],
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "The key is missing, unknown, or revoked.",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "missing": {
-                    "summary": "No Authorization header",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "missing_api_key",
-                        "message": "No API key was provided.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "invalid": {
-                    "summary": "Unknown key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "invalid_api_key",
-                        "message": "The API key provided is not valid.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "revoked": {
-                    "summary": "Revoked key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "revoked_api_key",
-                        "message": "This API key has been revoked.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The key is valid but lacks the route's scope.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "permission_error",
-                    "code": "insufficient_scope",
-                    "message": "This API key does not have the required scope: contacts.create.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such Contact stage in this organization.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "invalid_request_error",
-                    "code": "not_found",
-                    "message": "Contact stage with ID 0198f2a1-8c3d-7a4e-b5f6-1a2b3c4d5e6f not found in this organization.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limit exceeded. `Retry-After` gives the seconds to wait.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "rate_limit_error",
-                    "code": "rate_limit_exceeded",
-                    "message": "Rate limit of 300 requests per minute exceeded. Retry in 23s.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An error on our side. The original exception is never returned; quote `requestId` to support.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "api_error",
-                    "code": "internal_error",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Contact Stages"
-        ],
-        "security": [
-          {
-            "api-key": []
-          }
-        ]
-      }
-    },
     "/v1/users": {
       "get": {
         "operationId": "PublicUsersController_list",
@@ -4523,14 +4363,6 @@
           {
             "required": false,
             "name": "search",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "required": false,
-            "name": "wabaId",
             "in": "query",
             "schema": {
               "type": "string"
@@ -5483,314 +5315,6 @@
         ]
       }
     },
-    "/v1/segments/{segmentId}": {
-      "patch": {
-        "operationId": "PublicSegmentsController_update",
-        "summary": "Update a segment",
-        "parameters": [
-          {
-            "name": "segmentId",
-            "required": true,
-            "in": "path",
-            "description": "The segment id.",
-            "schema": {
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublicUpdateSegmentDoc"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicSegmentDoc"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request failed validation. Every failing field is listed in `details`, not just the first.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "invalid_request_error",
-                    "code": "validation_failed",
-                    "message": "The request failed validation.",
-                    "details": [
-                      {
-                        "param": "phone",
-                        "code": "invalid_string",
-                        "message": "Invalid phone number format"
-                      }
-                    ],
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "The key is missing, unknown, or revoked.",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "missing": {
-                    "summary": "No Authorization header",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "missing_api_key",
-                        "message": "No API key was provided.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "invalid": {
-                    "summary": "Unknown key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "invalid_api_key",
-                        "message": "The API key provided is not valid.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "revoked": {
-                    "summary": "Revoked key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "revoked_api_key",
-                        "message": "This API key has been revoked.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The key is valid but lacks the route's scope.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "permission_error",
-                    "code": "insufficient_scope",
-                    "message": "This API key does not have the required scope: contacts.create.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such Segment in this organization.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "invalid_request_error",
-                    "code": "not_found",
-                    "message": "Segment with ID 0198f2a1-8c3d-7a4e-b5f6-1a2b3c4d5e6f not found in this organization.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "A segment with this name already exists in this organization."
-          },
-          "429": {
-            "description": "Rate limit exceeded. `Retry-After` gives the seconds to wait.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "rate_limit_error",
-                    "code": "rate_limit_exceeded",
-                    "message": "Rate limit of 300 requests per minute exceeded. Retry in 23s.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An error on our side. The original exception is never returned; quote `requestId` to support.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "api_error",
-                    "code": "internal_error",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Segments"
-        ],
-        "security": [
-          {
-            "api-key": []
-          }
-        ]
-      },
-      "delete": {
-        "operationId": "PublicSegmentsController_remove",
-        "summary": "Delete a segment",
-        "description": "Fails if the segment is still used by a campaign.",
-        "parameters": [
-          {
-            "name": "segmentId",
-            "required": true,
-            "in": "path",
-            "description": "The segment id.",
-            "schema": {
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Deleted. No body."
-          },
-          "401": {
-            "description": "The key is missing, unknown, or revoked.",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "missing": {
-                    "summary": "No Authorization header",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "missing_api_key",
-                        "message": "No API key was provided.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "invalid": {
-                    "summary": "Unknown key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "invalid_api_key",
-                        "message": "The API key provided is not valid.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "revoked": {
-                    "summary": "Revoked key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "revoked_api_key",
-                        "message": "This API key has been revoked.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The key is valid but lacks the route's scope.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "permission_error",
-                    "code": "insufficient_scope",
-                    "message": "This API key does not have the required scope: contacts.create.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such Segment in this organization.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "invalid_request_error",
-                    "code": "not_found",
-                    "message": "Segment with ID 0198f2a1-8c3d-7a4e-b5f6-1a2b3c4d5e6f not found in this organization.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Segment is still used by one or more campaigns."
-          },
-          "429": {
-            "description": "Rate limit exceeded. `Retry-After` gives the seconds to wait.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "rate_limit_error",
-                    "code": "rate_limit_exceeded",
-                    "message": "Rate limit of 300 requests per minute exceeded. Retry in 23s.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An error on our side. The original exception is never returned; quote `requestId` to support.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "api_error",
-                    "code": "internal_error",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Segments"
-        ],
-        "security": [
-          {
-            "api-key": []
-          }
-        ]
-      }
-    },
     "/v1/quick-replies": {
       "get": {
         "operationId": "PublicQuickRepliesController_list",
@@ -6027,310 +5551,6 @@
           },
           "409": {
             "description": "A quick reply with this title already exists in this organization."
-          },
-          "429": {
-            "description": "Rate limit exceeded. `Retry-After` gives the seconds to wait.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "rate_limit_error",
-                    "code": "rate_limit_exceeded",
-                    "message": "Rate limit of 300 requests per minute exceeded. Retry in 23s.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An error on our side. The original exception is never returned; quote `requestId` to support.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "api_error",
-                    "code": "internal_error",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Quick Replies"
-        ],
-        "security": [
-          {
-            "api-key": []
-          }
-        ]
-      }
-    },
-    "/v1/quick-replies/{quickReplyId}": {
-      "patch": {
-        "operationId": "PublicQuickRepliesController_update",
-        "summary": "Update a quick reply",
-        "parameters": [
-          {
-            "name": "quickReplyId",
-            "required": true,
-            "in": "path",
-            "description": "The quick reply id.",
-            "schema": {
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PublicUpdateQuickReplyDoc"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicQuickReplyDoc"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request failed validation. Every failing field is listed in `details`, not just the first.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "invalid_request_error",
-                    "code": "validation_failed",
-                    "message": "The request failed validation.",
-                    "details": [
-                      {
-                        "param": "phone",
-                        "code": "invalid_string",
-                        "message": "Invalid phone number format"
-                      }
-                    ],
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "The key is missing, unknown, or revoked.",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "missing": {
-                    "summary": "No Authorization header",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "missing_api_key",
-                        "message": "No API key was provided.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "invalid": {
-                    "summary": "Unknown key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "invalid_api_key",
-                        "message": "The API key provided is not valid.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "revoked": {
-                    "summary": "Revoked key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "revoked_api_key",
-                        "message": "This API key has been revoked.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The key is valid but lacks the route's scope.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "permission_error",
-                    "code": "insufficient_scope",
-                    "message": "This API key does not have the required scope: contacts.create.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such Quick reply in this organization.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "invalid_request_error",
-                    "code": "not_found",
-                    "message": "Quick reply with ID 0198f2a1-8c3d-7a4e-b5f6-1a2b3c4d5e6f not found in this organization.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "A quick reply with this title already exists in this organization."
-          },
-          "429": {
-            "description": "Rate limit exceeded. `Retry-After` gives the seconds to wait.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "rate_limit_error",
-                    "code": "rate_limit_exceeded",
-                    "message": "Rate limit of 300 requests per minute exceeded. Retry in 23s.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An error on our side. The original exception is never returned; quote `requestId` to support.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "api_error",
-                    "code": "internal_error",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Quick Replies"
-        ],
-        "security": [
-          {
-            "api-key": []
-          }
-        ]
-      },
-      "delete": {
-        "operationId": "PublicQuickRepliesController_remove",
-        "summary": "Delete a quick reply",
-        "parameters": [
-          {
-            "name": "quickReplyId",
-            "required": true,
-            "in": "path",
-            "description": "The quick reply id.",
-            "schema": {
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Deleted. No body."
-          },
-          "401": {
-            "description": "The key is missing, unknown, or revoked.",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "missing": {
-                    "summary": "No Authorization header",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "missing_api_key",
-                        "message": "No API key was provided.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "invalid": {
-                    "summary": "Unknown key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "invalid_api_key",
-                        "message": "The API key provided is not valid.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "revoked": {
-                    "summary": "Revoked key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "revoked_api_key",
-                        "message": "This API key has been revoked.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The key is valid but lacks the route's scope.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "permission_error",
-                    "code": "insufficient_scope",
-                    "message": "This API key does not have the required scope: contacts.create.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such Quick reply in this organization.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "invalid_request_error",
-                    "code": "not_found",
-                    "message": "Quick reply with ID 0198f2a1-8c3d-7a4e-b5f6-1a2b3c4d5e6f not found in this organization.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
           },
           "429": {
             "description": "Rate limit exceeded. `Retry-After` gives the seconds to wait.",
@@ -6701,137 +5921,6 @@
                 }
               }
             }
-          },
-          "401": {
-            "description": "The key is missing, unknown, or revoked.",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "missing": {
-                    "summary": "No Authorization header",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "missing_api_key",
-                        "message": "No API key was provided.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "invalid": {
-                    "summary": "Unknown key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "invalid_api_key",
-                        "message": "The API key provided is not valid.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "revoked": {
-                    "summary": "Revoked key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "revoked_api_key",
-                        "message": "This API key has been revoked.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The key is valid but lacks the route's scope.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "permission_error",
-                    "code": "insufficient_scope",
-                    "message": "This API key does not have the required scope: contacts.create.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such Custom field in this organization.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "invalid_request_error",
-                    "code": "not_found",
-                    "message": "Custom field with ID 0198f2a1-8c3d-7a4e-b5f6-1a2b3c4d5e6f not found in this organization.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limit exceeded. `Retry-After` gives the seconds to wait.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "rate_limit_error",
-                    "code": "rate_limit_exceeded",
-                    "message": "Rate limit of 300 requests per minute exceeded. Retry in 23s.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An error on our side. The original exception is never returned; quote `requestId` to support.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "api_error",
-                    "code": "internal_error",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Custom Fields"
-        ],
-        "security": [
-          {
-            "api-key": []
-          }
-        ]
-      },
-      "delete": {
-        "operationId": "PublicCustomFieldsController_remove",
-        "summary": "Delete a custom field",
-        "description": "Fails if the field already has data on any contact — archive it instead.",
-        "parameters": [
-          {
-            "name": "customFieldId",
-            "required": true,
-            "in": "path",
-            "description": "The custom field id.",
-            "schema": {
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Deleted. No body."
           },
           "401": {
             "description": "The key is missing, unknown, or revoked.",
@@ -7380,7 +6469,7 @@
       "post": {
         "operationId": "PublicBroadcastsController_send",
         "summary": "Send a broadcast",
-        "description": "Sends a WhatsApp template message to an audience: either a saved segment on its own, or a set of filters plus up to 500 hand-picked contact ids. The two shapes never mix, and a body naming nobody is rejected.",
+        "description": "Sends a message to an audience: either a saved segment on its own, or a set of filters plus up to 500 hand-picked contact ids. The two shapes never mix, and a body naming nobody is rejected.\n\nThe message is a WhatsApp template (`templateId`), a quick reply (`quickReplyId`, from `GET /v1/quick-replies`), or both — at least one is required:\n\n- **Template only** — sent to every recipient.\n- **Quick reply and template** — a recipient whose 24-hour customer service window is open (or who is inside a 72-hour Free Entry Point window) gets the quick reply as an ordinary message; everyone else gets the template.\n- **Quick reply only** — WhatsApp delivers a non-template message only inside an open window. A recipient whose window is closed fails (failure code 131047), and a recipient who has never had a conversation on the channel is skipped (`skippedNoConversationCount`).\n\nTemplate parameters (`headerMediaKey`, `templateBodyParameters`, …) are only accepted with a `templateId`.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -7522,284 +6611,11 @@
           }
         ]
       }
-    },
-    "/v1/broadcasts/{broadcastId}": {
-      "get": {
-        "operationId": "PublicBroadcastsController_get",
-        "summary": "Get a single broadcast",
-        "parameters": [
-          {
-            "name": "broadcastId",
-            "required": true,
-            "in": "path",
-            "description": "The broadcast id.",
-            "schema": {
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicBroadcastDoc"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "The key is missing, unknown, or revoked.",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "missing": {
-                    "summary": "No Authorization header",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "missing_api_key",
-                        "message": "No API key was provided.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "invalid": {
-                    "summary": "Unknown key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "invalid_api_key",
-                        "message": "The API key provided is not valid.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "revoked": {
-                    "summary": "Revoked key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "revoked_api_key",
-                        "message": "This API key has been revoked.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The key is valid but lacks the route's scope.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "permission_error",
-                    "code": "insufficient_scope",
-                    "message": "This API key does not have the required scope: contacts.create.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such Broadcast in this organization.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "invalid_request_error",
-                    "code": "not_found",
-                    "message": "Broadcast with ID 0198f2a1-8c3d-7a4e-b5f6-1a2b3c4d5e6f not found in this organization.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limit exceeded. `Retry-After` gives the seconds to wait.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "rate_limit_error",
-                    "code": "rate_limit_exceeded",
-                    "message": "Rate limit of 300 requests per minute exceeded. Retry in 23s.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An error on our side. The original exception is never returned; quote `requestId` to support.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "api_error",
-                    "code": "internal_error",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Broadcasts"
-        ],
-        "security": [
-          {
-            "api-key": []
-          }
-        ]
-      },
-      "delete": {
-        "operationId": "PublicBroadcastsController_remove",
-        "summary": "Delete a broadcast",
-        "description": "Only DRAFT and FAILED broadcasts can be deleted.",
-        "parameters": [
-          {
-            "name": "broadcastId",
-            "required": true,
-            "in": "path",
-            "description": "The broadcast id.",
-            "schema": {
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Deleted. No body."
-          },
-          "400": {
-            "description": "Cannot delete a broadcast that has been sent or is still sending."
-          },
-          "401": {
-            "description": "The key is missing, unknown, or revoked.",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "missing": {
-                    "summary": "No Authorization header",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "missing_api_key",
-                        "message": "No API key was provided.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "invalid": {
-                    "summary": "Unknown key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "invalid_api_key",
-                        "message": "The API key provided is not valid.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  },
-                  "revoked": {
-                    "summary": "Revoked key",
-                    "value": {
-                      "error": {
-                        "type": "authentication_error",
-                        "code": "revoked_api_key",
-                        "message": "This API key has been revoked.",
-                        "requestId": "req_01J8X4M2N9P3Q5R7"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The key is valid but lacks the route's scope.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "permission_error",
-                    "code": "insufficient_scope",
-                    "message": "This API key does not have the required scope: contacts.create.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such Broadcast in this organization.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "invalid_request_error",
-                    "code": "not_found",
-                    "message": "Broadcast with ID 0198f2a1-8c3d-7a4e-b5f6-1a2b3c4d5e6f not found in this organization.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limit exceeded. `Retry-After` gives the seconds to wait.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "rate_limit_error",
-                    "code": "rate_limit_exceeded",
-                    "message": "Rate limit of 300 requests per minute exceeded. Retry in 23s.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An error on our side. The original exception is never returned; quote `requestId` to support.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "type": "api_error",
-                    "code": "internal_error",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req_01J8X4M2N9P3Q5R7"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Broadcasts"
-        ],
-        "security": [
-          {
-            "api-key": []
-          }
-        ]
-      }
     }
   },
   "info": {
     "title": "Flovoo API",
-    "description": "Authenticate with an API key created from **Connectors → API**:\n\n```\nAuthorization: Bearer flv_...\n```\n\nThe organization is derived from the key, so no request carries an\norganization id.",
+    "description": "Our developer-friendly RESTful API lets you read and manage the same\ndata your team sees in the Flovoo dashboard — contacts, conversations,\nmessages, templates, broadcasts and more. To learn more, please refer\nto our [docs](https://docs.flovoo.com/api-reference/introduction).\n\n```\nAuthorization: Bearer flv_...\n```\n\nThe organization is derived from the key, so no request carries an\norganization id.",
     "version": "1.0",
     "contact": {}
   },
@@ -7840,10 +6656,6 @@
                   "nullable": true
                 },
                 "avatar": {
-                  "type": "string",
-                  "nullable": true
-                },
-                "notes": {
                   "type": "string",
                   "nullable": true
                 },
@@ -7898,6 +6710,24 @@
                     ]
                   }
                 },
+                "customFields": {
+                  "description": "Custom field values keyed by fieldKey. Select fields return the option label; multi-select returns an array of labels.",
+                  "type": "object",
+                  "additionalProperties": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ],
+                    "nullable": true
+                  }
+                },
                 "createdAt": {
                   "type": "string",
                   "format": "date-time"
@@ -7918,13 +6748,13 @@
                 "phone",
                 "email",
                 "avatar",
-                "notes",
                 "status",
                 "isBlocked",
                 "sourceMethod",
                 "assigneeId",
                 "stageId",
                 "tags",
+                "customFields",
                 "createdAt",
                 "updatedAt",
                 "lastInteractionAt"
@@ -8029,10 +6859,6 @@
             "type": "string",
             "nullable": true
           },
-          "notes": {
-            "type": "string",
-            "nullable": true
-          },
           "status": {
             "type": "string",
             "enum": [
@@ -8084,6 +6910,25 @@
               ]
             }
           },
+          "customFields": {
+            "description": "Custom field values keyed by fieldKey. Select fields return the option label; multi-select returns an array of labels.",
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "nullable": true
+            },
+            "x-nestjs_zod-self-required": true
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -8104,13 +6949,13 @@
           "phone",
           "email",
           "avatar",
-          "notes",
           "status",
           "isBlocked",
           "sourceMethod",
           "assigneeId",
           "stageId",
           "tags",
+          "customFields",
           "createdAt",
           "updatedAt",
           "lastInteractionAt"
@@ -8166,11 +7011,6 @@
             "format": "uuid",
             "nullable": true
           },
-          "notes": {
-            "type": "string",
-            "maxLength": 10000,
-            "nullable": true
-          },
           "status": {
             "type": "string",
             "enum": [
@@ -8181,6 +7021,13 @@
               "ACTIVE",
               "ARCHIVED"
             ]
+          },
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channelType": {
+            "type": "string"
           },
           "customFields": {
             "type": "object",
@@ -8219,6 +7066,177 @@
         },
         "required": [
           "stageId"
+        ]
+      },
+      "PublicCreateContactCommentDoc": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "s3Key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "filename": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "DOCUMENT",
+                    "IMAGE",
+                    "AUDIO",
+                    "VIDEO",
+                    "STICKER"
+                  ]
+                },
+                "fileSize": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": false,
+                  "nullable": true
+                }
+              },
+              "required": [
+                "s3Key",
+                "filename",
+                "type"
+              ]
+            },
+            "default": []
+          }
+        },
+        "required": [
+          "contactId",
+          "content"
+        ]
+      },
+      "PublicContactCommentDoc": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contactId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "content": {
+            "type": "string"
+          },
+          "mentionedUserIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "s3Key": {
+                  "type": "string"
+                },
+                "filename": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "DOCUMENT",
+                    "IMAGE",
+                    "AUDIO",
+                    "VIDEO",
+                    "STICKER"
+                  ]
+                },
+                "fileSize": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "url": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "s3Key",
+                "filename",
+                "type",
+                "url"
+              ]
+            }
+          },
+          "author": {
+            "description": "null for system/AI-generated comments",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "avatar": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "nullable": true,
+            "x-nestjs_zod-self-required": true
+          },
+          "isAi": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "editedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "contactId",
+          "parentId",
+          "content",
+          "mentionedUserIds",
+          "attachments",
+          "author",
+          "isAi",
+          "createdAt",
+          "editedAt"
         ]
       },
       "PublicConversationListDoc": {
@@ -8542,6 +7560,11 @@
                   "type": "string",
                   "format": "date-time",
                   "nullable": true
+                },
+                "platformMessageId": {
+                  "description": "The WhatsApp id (`wamid...`) — pass this as messagePlatformId to POST /v1/messages/reactions.",
+                  "type": "string",
+                  "nullable": true
                 }
               },
               "required": [
@@ -8553,7 +7576,8 @@
                 "status",
                 "attachments",
                 "replyToMessageId",
-                "createdAt"
+                "createdAt",
+                "platformMessageId"
               ]
             }
           },
@@ -8947,37 +7971,6 @@
           "isInProgress",
           "createdAt",
           "updatedAt"
-        ]
-      },
-      "PublicUpdateContactStageDoc": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 30
-          },
-          "color": {
-            "type": "string",
-            "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 255,
-            "nullable": true
-          }
-        }
-      },
-      "PublicDeleteContactStageDoc": {
-        "type": "object",
-        "properties": {
-          "transferToStageId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "transferToStageId"
         ]
       },
       "PublicUserListDoc": {
@@ -10088,220 +9081,6 @@
           "updatedAt"
         ]
       },
-      "PublicUpdateSegmentDoc": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 30
-          },
-          "filters": {
-            "type": "object",
-            "properties": {
-              "tagIds": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
-              "stageIds": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
-              "assigneeIds": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
-              "includeUnassigned": {
-                "type": "boolean"
-              },
-              "channelIds": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
-              "createdAfter": {
-                "type": "string",
-                "format": "date-time"
-              },
-              "createdBefore": {
-                "type": "string",
-                "format": "date-time"
-              },
-              "lastUpdatedAfter": {
-                "type": "string",
-                "format": "date-time"
-              },
-              "lastUpdatedBefore": {
-                "type": "string",
-                "format": "date-time"
-              },
-              "lastInteractionAfter": {
-                "type": "string",
-                "format": "date-time"
-              },
-              "lastInteractionBefore": {
-                "type": "string",
-                "format": "date-time"
-              },
-              "phoneFilters": {
-                "type": "array",
-                "maxItems": 5,
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "countryCode": {
-                      "type": "string",
-                      "maxLength": 5
-                    },
-                    "prefix": {
-                      "type": "string",
-                      "pattern": "^\\d*$",
-                      "maxLength": 10
-                    }
-                  },
-                  "required": [
-                    "countryCode",
-                    "prefix"
-                  ]
-                }
-              },
-              "adIds": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              },
-              "campaignIds": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              },
-              "adSetIds": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              },
-              "adUrls": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              },
-              "hasConversations": {
-                "type": "boolean"
-              },
-              "sourceMethods": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "WHATSAT",
-                    "INSTAGRAM",
-                    "FACEBOOK",
-                    "WAZZUP",
-                    "MANUAL",
-                    "WIDGET",
-                    "WHATSAPP_API_AD",
-                    "WHATSAPP_API_POST",
-                    "WHATSAPP_API_ORGANIC",
-                    "WHATSAPP_HISTORY_SYNC",
-                    "WHATSAPP_CONTACT_SYNC",
-                    "WHATSAPP_LITE",
-                    "IMPORT"
-                  ],
-                  "x-enumNames": [
-                    "WHATSAT",
-                    "INSTAGRAM",
-                    "FACEBOOK",
-                    "WAZZUP",
-                    "MANUAL",
-                    "WIDGET",
-                    "WHATSAPP_API_AD",
-                    "WHATSAPP_API_POST",
-                    "WHATSAPP_API_ORGANIC",
-                    "WHATSAPP_HISTORY_SYNC",
-                    "WHATSAPP_CONTACT_SYNC",
-                    "WHATSAPP_LITE",
-                    "IMPORT"
-                  ]
-                }
-              },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "active",
-                  "archived"
-                ],
-                "x-enumNames": [
-                  "ACTIVE",
-                  "ARCHIVED"
-                ]
-              },
-              "broadcastIds": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
-              "isBlocked": {
-                "type": "boolean"
-              },
-              "countries": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              },
-              "customFieldFilters": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "fieldKey": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "values": {
-                      "type": "array",
-                      "minItems": 1,
-                      "items": {
-                        "type": "string"
-                      }
-                    }
-                  },
-                  "required": [
-                    "fieldKey",
-                    "values"
-                  ]
-                }
-              }
-            },
-            "x-nestjs_zod-self-required": false
-          }
-        },
-        "required": [
-          "filters"
-        ]
-      },
       "PublicQuickReplyListDoc": {
         "type": "object",
         "properties": {
@@ -10441,24 +9220,6 @@
           "createdAt",
           "updatedAt"
         ]
-      },
-      "PublicUpdateQuickReplyDoc": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          },
-          "messageContent": {
-            "type": "string",
-            "maxLength": 1000
-          },
-          "attachmentKey": {
-            "type": "string",
-            "nullable": true
-          }
-        }
       },
       "PublicCustomFieldListDoc": {
         "type": "object",
@@ -10757,6 +9518,18 @@
                 "name": {
                   "type": "string"
                 },
+                "type": {
+                  "description": "SINGLE sends one message; SEQUENCE sends timed steps, read from `steps`. Sequence broadcasts are created in the app; this API reads them.",
+                  "type": "string",
+                  "enum": [
+                    "SINGLE",
+                    "SEQUENCE"
+                  ],
+                  "x-enumNames": [
+                    "SINGLE",
+                    "SEQUENCE"
+                  ]
+                },
                 "channelName": {
                   "type": "string"
                 },
@@ -10804,6 +9577,10 @@
                 "skippedCount": {
                   "type": "integer"
                 },
+                "skippedNoConversationCount": {
+                  "description": "Part of skippedCount: recipients of a quick-reply-only broadcast who have never had a conversation on the channel. Only a template can start one.",
+                  "type": "integer"
+                },
                 "sentAt": {
                   "type": "string",
                   "format": "date-time",
@@ -10821,6 +9598,7 @@
               "required": [
                 "id",
                 "name",
+                "type",
                 "channelName",
                 "segmentName",
                 "status",
@@ -10831,6 +9609,7 @@
                 "repliedCount",
                 "failedCount",
                 "skippedCount",
+                "skippedNoConversationCount",
                 "sentAt",
                 "errorCode",
                 "errorMessage"
@@ -10864,100 +9643,6 @@
           "totalPages",
           "hasNext",
           "hasPrev"
-        ]
-      },
-      "PublicBroadcastDoc": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "segmentId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "channelId": {
-            "type": "string"
-          },
-          "templateId": {
-            "type": "string"
-          },
-          "templateName": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "DRAFT",
-              "IN_PROGRESS",
-              "WAITING_LIMIT",
-              "SENT",
-              "FAILED",
-              "PAUSED"
-            ],
-            "x-enumNames": [
-              "DRAFT",
-              "IN_PROGRESS",
-              "WAITING_LIMIT",
-              "SENT",
-              "FAILED",
-              "PAUSED"
-            ]
-          },
-          "totalCount": {
-            "type": "integer"
-          },
-          "sentCount": {
-            "type": "integer"
-          },
-          "failedCount": {
-            "type": "integer"
-          },
-          "skippedCount": {
-            "type": "integer"
-          },
-          "errorMessage": {
-            "type": "string",
-            "nullable": true
-          },
-          "sentAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "segmentId",
-          "channelId",
-          "templateId",
-          "templateName",
-          "status",
-          "totalCount",
-          "sentCount",
-          "failedCount",
-          "skippedCount",
-          "errorMessage",
-          "sentAt",
-          "createdAt",
-          "updatedAt"
         ]
       },
       "PublicSendBroadcastDoc": {
@@ -11193,6 +9878,10 @@
             "type": "string",
             "minLength": 1
           },
+          "quickReplyId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -11225,7 +9914,6 @@
         "required": [
           "filters",
           "channelId",
-          "templateId",
           "name"
         ]
       },
