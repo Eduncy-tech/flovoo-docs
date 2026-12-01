@@ -87,5 +87,15 @@
     "gtm": {
       "tagId": "GTM-PSJJQW5C"
     }
-  }
+  },
+  "redirects": [
+    { "source": "/api-reference/quick-replies/delete-a-quick-reply", "destination": "/api-reference/quick-replies/list-quick-replies" },
+    { "source": "/api-reference/quick-replies/update-a-quick-reply", "destination": "/api-reference/quick-replies/list-quick-replies" },
+    { "source": "/api-reference/segments/delete-a-segment", "destination": "/api-reference/segments/list-segments" },
+    { "source": "/api-reference/segments/update-a-segment", "destination": "/api-reference/segments/list-segments" },
+    { "source": "/api-reference/contact-stages/delete-a-stage", "destination": "/api-reference/contact-stages/list-stages" },
+    { "source": "/api-reference/custom-fields/delete-a-custom-field", "destination": "/api-reference/custom-fields/list-custom-fields" },
+    { "source": "/api-reference/broadcasts/:slug*", "destination": "/api-reference/introduction" },
+    { "source": "/v1/:path*", "destination": "/api-reference/introduction" }
+  ]
 }
