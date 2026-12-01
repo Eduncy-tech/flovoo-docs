@@ -1,0 +1,18 @@
+# A custom robots.txt replaces the one Mintlify generates, and is served as-is
+# — the default Content-Signal line is not added back, so it is repeated here.
+# Flovoo allows training crawlers by decision; that policy is estate-wide.
+User-agent: *
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
+
+# Build output, not pages. Mintlify's default blocks /_next/, but its assets
+# are served from /mintlify-assets/_next/… which that rule does not match, so
+# Google crawled the chunks and reported each one as a missing page: 66 of the
+# 136 "Not found (404)" rows in Search Console on 2026-12-01 were files like
+# /mintlify-assets/_next/static/chunks/<hash>.js?dpl=… They do no harm, but
+# they buried the handful of 404s that are real.
+Disallow: /mintlify-assets/
+Disallow: /cdn-cgi/
+Disallow: /_next/
+Allow: /_next/image
+
+Sitemap: https://docs.flovoo.com/sitemap.xml
