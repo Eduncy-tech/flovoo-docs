@@ -82,5 +82,10 @@
     "socials": {
       "linkedin": "https://www.linkedin.com/company/eduncy-solution/"
     }
+  },
+  "integrations": {
+    "gtm": {
+      "tagId": "GTM-PSJJQW5C"
+    }
   }
 }
